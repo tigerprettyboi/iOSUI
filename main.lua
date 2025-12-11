@@ -39,6 +39,7 @@ local Mouse = Player:GetMouse()
 local Theme = {
     Background = Color3.fromRGB(28, 28, 30),
     Sidebar = Color3.fromRGB(44, 44, 46),
+    SidebarTransparency = 0.15,
     SidebarHover = Color3.fromRGB(58, 58, 60),
     Accent = Color3.fromRGB(10, 132, 255),
     AccentHover = Color3.fromRGB(64, 156, 255),
@@ -57,6 +58,70 @@ local Theme = {
         Minimize = Color3.fromRGB(255, 189, 46),
         Maximize = Color3.fromRGB(39, 201, 63)
     }
+}
+
+-- Icon Library (Roblox Asset IDs)
+local Icons = {
+    -- General
+    ["home"] = "rbxassetid://7733960981",
+    ["settings"] = "rbxassetid://7734053495",
+    ["user"] = "rbxassetid://7743876870",
+    ["users"] = "rbxassetid://7743877142",
+    ["search"] = "rbxassetid://7734068334",
+    ["menu"] = "rbxassetid://7734042095",
+    
+    -- Combat
+    ["target"] = "rbxassetid://7734068700",
+    ["crosshair"] = "rbxassetid://7733717857",
+    ["eye"] = "rbxassetid://7733763015",
+    ["shield"] = "rbxassetid://7734053117",
+    ["sword"] = "rbxassetid://7734067747",
+    
+    -- Navigation
+    ["chevron-left"] = "rbxassetid://7733715507",
+    ["chevron-right"] = "rbxassetid://7733715810",
+    ["arrow-left"] = "rbxassetid://7733658946",
+    ["arrow-right"] = "rbxassetid://7733659103",
+    
+    -- Actions
+    ["play"] = "rbxassetid://7733978632",
+    ["pause"] = "rbxassetid://7743875962",
+    ["stop"] = "rbxassetid://7734067409",
+    ["refresh"] = "rbxassetid://7743876310",
+    ["download"] = "rbxassetid://7733756584",
+    ["upload"] = "rbxassetid://7734080971",
+    
+    -- Items
+    ["shopping-cart"] = "rbxassetid://7733679648",
+    ["package"] = "rbxassetid://7733973434",
+    ["box"] = "rbxassetid://7733679648",
+    ["gift"] = "rbxassetid://7733777693",
+    ["dollar"] = "rbxassetid://7733755889",
+    ["coin"] = "rbxassetid://7733723137",
+    
+    -- Transport
+    ["car"] = "rbxassetid://7733679648",
+    ["truck"] = "rbxassetid://7734080593",
+    
+    -- Status
+    ["check"] = "rbxassetid://7733715178",
+    ["x"] = "rbxassetid://7734096378",
+    ["alert"] = "rbxassetid://7733658504",
+    ["info"] = "rbxassetid://7733899419",
+    ["star"] = "rbxassetid://7734067103",
+    ["heart"] = "rbxassetid://7733855498",
+    
+    -- Misc
+    ["zap"] = "rbxassetid://7734097263",
+    ["flame"] = "rbxassetid://7733776985",
+    ["gamepad"] = "rbxassetid://7733777245",
+    ["tool"] = "rbxassetid://7744282568",
+    ["wrench"] = "rbxassetid://7734095995",
+    ["folder"] = "rbxassetid://7733776697",
+    ["file"] = "rbxassetid://7733776321",
+    ["save"] = "rbxassetid://7743876461",
+    ["copy"] = "rbxassetid://7733717452",
+    ["trash"] = "rbxassetid://7743877007"
 }
 
 -- Utility Functions
@@ -175,6 +240,7 @@ function iOSLib:CreateWindow(config)
         Size = UDim2.new(0, 200, 1, 0),
         Position = UDim2.new(0, 0, 0, 0),
         BackgroundColor3 = Theme.Sidebar,
+        BackgroundTransparency = Theme.SidebarTransparency,
         BorderSizePixel = 0,
         Parent = MainFrame
     })
@@ -273,37 +339,61 @@ function iOSLib:CreateWindow(config)
         Position = UDim2.new(0, 0, 0, 5),
         BackgroundColor3 = Theme.Card,
         BackgroundTransparency = 0,
-        Text = "☰",
-        TextColor3 = Theme.Text,
-        TextSize = 16,
-        Font = Enum.Font.GothamMedium,
+        Text = "",
         Parent = NavLeft
     })
     AddCorner(SidebarToggle, 6)
     
+    local SidebarToggleIcon = Create("ImageLabel")({
+        Name = "Icon",
+        Size = UDim2.new(0, 16, 0, 16),
+        Position = UDim2.new(0.5, -8, 0.5, -8),
+        BackgroundTransparency = 1,
+        Image = Icons["menu"],
+        ImageColor3 = Theme.Text,
+        ScaleType = Enum.ScaleType.Fit,
+        Parent = SidebarToggle
+    })
+    
     -- Navigation Arrows
     local BackBtn = Create("TextButton")({
         Name = "BackBtn",
-        Size = UDim2.new(0, 24, 0, 30),
-        Position = UDim2.new(0, 38, 0, 5),
+        Size = UDim2.new(0, 28, 0, 28),
+        Position = UDim2.new(0, 36, 0, 6),
         BackgroundTransparency = 1,
-        Text = "‹",
-        TextColor3 = Theme.TextSecondary,
-        TextSize = 24,
-        Font = Enum.Font.GothamBold,
+        Text = "",
         Parent = NavLeft
+    })
+    
+    local BackBtnIcon = Create("ImageLabel")({
+        Name = "Icon",
+        Size = UDim2.new(0, 18, 0, 18),
+        Position = UDim2.new(0.5, -9, 0.5, -9),
+        BackgroundTransparency = 1,
+        Image = Icons["chevron-left"],
+        ImageColor3 = Theme.TextSecondary,
+        ScaleType = Enum.ScaleType.Fit,
+        Parent = BackBtn
     })
     
     local ForwardBtn = Create("TextButton")({
         Name = "ForwardBtn",
-        Size = UDim2.new(0, 24, 0, 30),
-        Position = UDim2.new(0, 62, 0, 5),
+        Size = UDim2.new(0, 28, 0, 28),
+        Position = UDim2.new(0, 64, 0, 6),
         BackgroundTransparency = 1,
-        Text = "›",
-        TextColor3 = Theme.TextSecondary,
-        TextSize = 24,
-        Font = Enum.Font.GothamBold,
+        Text = "",
         Parent = NavLeft
+    })
+    
+    local ForwardBtnIcon = Create("ImageLabel")({
+        Name = "Icon",
+        Size = UDim2.new(0, 18, 0, 18),
+        Position = UDim2.new(0.5, -9, 0.5, -9),
+        BackgroundTransparency = 1,
+        Image = Icons["chevron-right"],
+        ImageColor3 = Theme.TextSecondary,
+        ScaleType = Enum.ScaleType.Fit,
+        Parent = ForwardBtn
     })
     
     -- Title Area
@@ -349,15 +439,14 @@ function iOSLib:CreateWindow(config)
     })
     AddCorner(SearchBar, 8)
     
-    local SearchIcon = Create("TextLabel")({
+    local SearchIcon = Create("ImageLabel")({
         Name = "SearchIcon",
-        Size = UDim2.new(0, 30, 1, 0),
-        Position = UDim2.new(0, 0, 0, 0),
+        Size = UDim2.new(0, 14, 0, 14),
+        Position = UDim2.new(0, 8, 0.5, -7),
         BackgroundTransparency = 1,
-        Text = "🔍",
-        TextColor3 = Theme.TextSecondary,
-        TextSize = 12,
-        Font = Enum.Font.Gotham,
+        Image = Icons["search"],
+        ImageColor3 = Theme.TextSecondary,
+        ScaleType = Enum.ScaleType.Fit,
         Parent = SearchBar
     })
     
@@ -434,7 +523,7 @@ function iOSLib:CreateWindow(config)
     function Window:CreateTab(config)
         config = config or {}
         local TabName = config.Name or "Tab"
-        local TabIcon = config.Icon or "⚙️"
+        local TabIcon = config.Icon or "settings"
         local SectionName = config.Section or "Main"
         
         local Tab = {}
@@ -460,27 +549,31 @@ function iOSLib:CreateWindow(config)
         })
         AddCorner(TabButton, 8)
         
-        local TabIcon_Label = Create("TextLabel")({
+        -- Use ImageLabel for icon
+        local iconAsset = Icons[TabIcon] or Icons["settings"]
+        local TabIcon_Image = Create("ImageLabel")({
             Name = "Icon",
-            Size = UDim2.new(0, 24, 0, 24),
-            Position = UDim2.new(0, 8, 0.5, -12),
+            Size = UDim2.new(0, 18, 0, 18),
+            Position = UDim2.new(0, 10, 0.5, -9),
             BackgroundTransparency = 1,
-            Text = TabIcon,
-            TextSize = 14,
-            Font = Enum.Font.Gotham,
+            Image = iconAsset,
+            ImageColor3 = Theme.Text,
+            ScaleType = Enum.ScaleType.Fit,
             Parent = TabButton
         })
         
         local TabName_Label = Create("TextLabel")({
             Name = "Name",
-            Size = UDim2.new(1, -40, 1, 0),
-            Position = UDim2.new(0, 36, 0, 0),
+            Size = UDim2.new(1, -45, 1, 0),
+            Position = UDim2.new(0, 34, 0, 0),
             BackgroundTransparency = 1,
             Text = TabName,
             TextColor3 = Theme.Text,
             TextSize = 13,
             Font = Enum.Font.GothamMedium,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            ClipsDescendants = true,
             Parent = TabButton
         })
         
