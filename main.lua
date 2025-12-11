@@ -1,9 +1,9 @@
 --[[
     iOSLib - iOS Style UI Library for Roblox
-    Version: 1.0.0
+    Version: 1.1.0
     
     Usage:
-    local iOSLib = loadstring(game:HttpService():GetAsync("YOUR_RAW_GITHUB_URL"))()
+    local iOSLib = loadstring(game:HttpGet("YOUR_RAW_GITHUB_URL"))()
     
     local Window = iOSLib:CreateWindow({
         Title = "My Script",
@@ -13,7 +13,7 @@
     
     local Tab = Window:CreateTab({
         Name = "General",
-        Icon = "👤",
+        Image = "rbxassetid://7743876870",  -- Optional: Roblox asset ID
         Section = "Main"
     })
     
@@ -506,15 +506,22 @@ function iOSLib:CreateWindow(config)
     local function CreateSectionHeader(text, order)
         local header = Create("TextLabel")({
             Name = "Section_" .. text,
-            Size = UDim2.new(1, 0, 0, 25),
+            Size = UDim2.new(1, -21, 0, 20),
             BackgroundTransparency = 1,
             Text = text,
-            TextColor3 = Theme.TextDimmed,
-            TextSize = 12,
+            TextColor3 = Theme.TextSecondary,
+            TextSize = 11,
             Font = Enum.Font.GothamMedium,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTransparency = 0.3,
             LayoutOrder = order,
             Parent = TabScroll
+        })
+        
+        local headerPadding = Create("UIPadding")({
+            PaddingLeft = UDim.new(0, 5),
+            PaddingTop = UDim.new(0, 8),
+            Parent = header
         })
         return header
     end
@@ -523,7 +530,7 @@ function iOSLib:CreateWindow(config)
     function Window:CreateTab(config)
         config = config or {}
         local TabName = config.Name or "Tab"
-        local TabIcon = config.Icon or "settings"
+        local TabImage = config.Image  -- User passes full rbxassetid://
         local SectionName = config.Section or "Main"
         
         local Tab = {}
@@ -540,40 +547,59 @@ function iOSLib:CreateWindow(config)
         -- Tab Button
         local TabButton = Create("TextButton")({
             Name = "Tab_" .. TabName,
-            Size = UDim2.new(1, -10, 0, 32),
+            Size = UDim2.new(1, -10, 0, 36),
             BackgroundColor3 = Theme.Accent,
             BackgroundTransparency = 1,
             Text = "",
+            AutoButtonColor = false,
             LayoutOrder = (#Window.Tabs * 2) + 1,
             Parent = TabScroll
         })
         AddCorner(TabButton, 8)
         
-        -- Use ImageLabel for icon
-        local iconAsset = Icons[TabIcon] or Icons["settings"]
-        local TabIcon_Image = Create("ImageLabel")({
-            Name = "Icon",
-            Size = UDim2.new(0, 18, 0, 18),
-            Position = UDim2.new(0, 10, 0.5, -9),
-            BackgroundTransparency = 1,
-            Image = iconAsset,
-            ImageColor3 = Theme.Text,
-            ScaleType = Enum.ScaleType.Fit,
+        -- Tab button layout
+        local TabButtonLayout = Create("UIListLayout")({
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            Padding = UDim.new(0, 9),
             Parent = TabButton
         })
         
+        local TabButtonPadding = Create("UIPadding")({
+            PaddingLeft = UDim.new(0, 12),
+            PaddingRight = UDim.new(0, 12),
+            Parent = TabButton
+        })
+        
+        -- Use ImageLabel for icon (only if Image provided)
+        local TabIcon_Image
+        if TabImage then
+            TabIcon_Image = Create("ImageLabel")({
+                Name = "Icon",
+                Size = UDim2.new(0, 18, 0, 18),
+                BackgroundTransparency = 1,
+                Image = TabImage,
+                ImageColor3 = Theme.Text,
+                ImageTransparency = 0.5,
+                ScaleType = Enum.ScaleType.Fit,
+                LayoutOrder = 0,
+                Parent = TabButton
+            })
+        end
+        
         local TabName_Label = Create("TextLabel")({
             Name = "Name",
-            Size = UDim2.new(1, -45, 1, 0),
-            Position = UDim2.new(0, 34, 0, 0),
+            Size = UDim2.new(1, TabImage and -30 or 0, 1, 0),
             BackgroundTransparency = 1,
             Text = TabName,
             TextColor3 = Theme.Text,
-            TextSize = 13,
+            TextSize = 14,
             Font = Enum.Font.GothamMedium,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTransparency = 0.5,
             TextTruncate = Enum.TextTruncate.AtEnd,
-            ClipsDescendants = true,
+            LayoutOrder = 1,
             Parent = TabButton
         })
         
@@ -602,12 +628,21 @@ function iOSLib:CreateWindow(config)
             for _, t in pairs(Window.Tabs) do
                 t.Button.BackgroundTransparency = 1
                 t.Container.Visible = false
+                -- Reset text and icon transparency
+                local nameLabel = t.Button:FindFirstChild("Name")
+                local iconLabel = t.Button:FindFirstChild("Icon")
+                if nameLabel then nameLabel.TextTransparency = 0.5 end
+                if iconLabel then iconLabel.ImageTransparency = 0.5 end
             end
             
             -- Select this tab
             TabButton.BackgroundTransparency = 0
             TabContainer.Visible = true
             Window.CurrentTab = Tab
+            
+            -- Update text and icon to be more visible
+            TabName_Label.TextTransparency = 0.1
+            if TabIcon_Image then TabIcon_Image.ImageTransparency = 0.1 end
             
             -- Update title
             TitleLabel.Text = Title .. " | " .. TabName
@@ -621,13 +656,17 @@ function iOSLib:CreateWindow(config)
         
         TabButton.MouseEnter:Connect(function()
             if Window.CurrentTab ~= Tab then
-                Tween(TabButton, {BackgroundTransparency = 0.7}, 0.15)
+                Tween(TabButton, {BackgroundTransparency = 0.85}, 0.15)
+                Tween(TabName_Label, {TextTransparency = 0.3}, 0.15)
+                if TabIcon_Image then Tween(TabIcon_Image, {ImageTransparency = 0.3}, 0.15) end
             end
         end)
         
         TabButton.MouseLeave:Connect(function()
             if Window.CurrentTab ~= Tab then
                 Tween(TabButton, {BackgroundTransparency = 1}, 0.15)
+                Tween(TabName_Label, {TextTransparency = 0.5}, 0.15)
+                if TabIcon_Image then Tween(TabIcon_Image, {ImageTransparency = 0.5}, 0.15) end
             end
         end)
         
