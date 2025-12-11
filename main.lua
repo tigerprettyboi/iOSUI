@@ -557,40 +557,26 @@ function iOSLib:CreateWindow(config)
         })
         AddCorner(TabButton, 8)
         
-        -- Tab button layout
-        local TabButtonLayout = Create("UIListLayout")({
-            FillDirection = Enum.FillDirection.Horizontal,
-            SortOrder = Enum.SortOrder.LayoutOrder,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            Padding = UDim.new(0, 9),
-            Parent = TabButton
-        })
-        
-        local TabButtonPadding = Create("UIPadding")({
-            PaddingLeft = UDim.new(0, 12),
-            PaddingRight = UDim.new(0, 12),
-            Parent = TabButton
-        })
-        
         -- Use ImageLabel for icon (only if Image provided)
         local TabIcon_Image
         if TabImage then
             TabIcon_Image = Create("ImageLabel")({
                 Name = "Icon",
                 Size = UDim2.new(0, 18, 0, 18),
+                Position = UDim2.new(0, 10, 0.5, -9),
                 BackgroundTransparency = 1,
                 Image = TabImage,
                 ImageColor3 = Theme.Text,
                 ImageTransparency = 0.5,
                 ScaleType = Enum.ScaleType.Fit,
-                LayoutOrder = 0,
                 Parent = TabButton
             })
         end
         
         local TabName_Label = Create("TextLabel")({
             Name = "Name",
-            Size = UDim2.new(1, TabImage and -30 or 0, 1, 0),
+            Size = UDim2.new(1, TabImage and -45 or -20, 1, 0),
+            Position = UDim2.new(0, TabImage and 34 or 10, 0, 0),
             BackgroundTransparency = 1,
             Text = TabName,
             TextColor3 = Theme.Text,
@@ -599,7 +585,6 @@ function iOSLib:CreateWindow(config)
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTransparency = 0.5,
             TextTruncate = Enum.TextTruncate.AtEnd,
-            LayoutOrder = 1,
             Parent = TabButton
         })
         
